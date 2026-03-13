@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>De las Urnas a las Trincheras (1930-1939)</title>
+    
+    <!-- CARGA DE FUENTES -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=DM+Serif+Display&family=Libre+Franklin:wght@300;400;600;700&family=Inter:wght@400;600&family=Schibsted+Grotesk:wght@400;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            /* PALETA CORPORATIVA */
+            --primary-magenta: #a4123f; 
+            --primary-dark: #800e30;
+            --secondary-gold: #c5a059;  
+            --bg-body: #e0e0e0;        
+            --text-main: #2d2d2d;
+            --text-light: #666666;
+            
+            /* FUENTES */
+            --font-display: 'DM Serif Display', serif;
+            --font-history: 'Cinzel', serif;
+            --font-body: 'Libre Franklin', sans-serif;
+            --font-ui: 'Inter', sans-serif;
+
+            /* ANIMACIÓN */
+            --ease-out-back: cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-body);
+            background-image: 
+                radial-gradient(at 0% 0%, hsla(341,33%,96%,1) 0, transparent 50%), 
+                radial-gradient(at 50% 100%, hsla(43,53%,96%,1) 0, transparent 50%);
+            font-family: var(--font-body);
+            color: var(--text-main);
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden; /* En desktop no hay scroll */
+        }
+
+        /* --- CONTENEDOR VIEWPORT --- */
+        #viewport {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* --- LIENZO GENIALLY (BASE DESKTOP) --- */
+        .genially-canvas {
+            background: white;
+            width: 1280px; 
+            height: 720px;
+            position: relative;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+            overflow: hidden;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            transform-origin: center center;
+            /* Transición suave al cambiar de modo */
+            transition: width 0.3s, height 0.3s, border-radius 0.3s;
+        }
+
+        /* --- DECORACIÓN --- */
+        .decor-circle {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.1;
+            z-index: 0;
+            pointer-events: none;
+        }
+        .dc-1 { width: 400px; height: 400px; background: var(--primary-magenta); top: -100px; right: -100px; }
+        .dc-2 { width: 300px; height: 300px; background: var(--secondary-gold); bottom: -50px; left: -50px; }
+
+        /* --- SLIDES --- */
+        .slide {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            padding: 4rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.6s var(--ease-smooth), transform 0.6s var(--ease-smooth);
+            transform: scale(0.95);
+            z-index: 1;
+        }
+
+        .slide.active {
+            opacity: 1;
+            pointer-events: all;
+            transform: scale(1);
+            z-index: 2;
+        }
+
+        /* --- TIPOGRAFÍA --- */
+        h1.main-title {
+            font-family: var(--font-display);
+            font-size: 4.5rem;
+            color: var(--primary-magenta);
+            line-height: 0.9;
+            text-align: center;
+            margin-bottom: 0.5rem;
+            animation: slideUp 0.8s var(--ease-out-back) forwards;
+        }
+
+        .subtitle {
+            font-family: var(--font-history);
+            font-size: 1.5rem;
+            color: var(--text-light);
+            letter-spacing: 6px;
+            text-transform: uppercase;
+            margin-bottom: 3rem;
+            border-bottom: 2px solid var(--secondary-gold);
+            padding-bottom: 10px;
+            animation: fadeIn 1s ease 0.3s forwards;
+            opacity: 0;
+            text-align: center;
+        }
+
+        .instruction-text {
+            font-size: 1.3rem;
+            max-width: 800px;
+            text-align: center;
+            color: var(--text-light);
+            margin-bottom: 3rem;
+            font-weight: 300;
+            animation: fadeIn 1s ease 0.6s forwards;
+            opacity: 0;
+        }
+
+        /* --- INPUTS Y BOTONES --- */
+        .input-wrapper {
+            position: relative;
+            margin-bottom: 3rem;
+            opacity: 0;
+            animation: fadeIn 1s ease 0.9s forwards;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+        }
+
+        .input-name {
+            background: transparent;
+            border: none;
+            border-bottom: 3px solid #ddd;
+            font-family: var(--font-display);
+            font-size: 2.2rem;
+            text-align: center;
+            padding: 0.5rem;
+            width: 500px;
+            max-width: 90%;
+            color: var(--text-main);
+            transition: all 0.3s;
+        }
+        
+        .input-name:focus { outline: none; border-bottom-color: var(--primary-magenta); }
+
+        .btn-genially {
+            background: var(--primary-magenta);
+            color: white;
+            border: none;
+            padding: 1.2rem 4rem;
+            font-family: var(--font-ui);
+            font-weight: 700;
+            font-size: 1.1rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 10px 20px rgba(164, 18, 63, 0.3);
+            position: relative;
+            overflow: hidden;
+            opacity: 0;
+            animation: scaleIn 0.5s var(--ease-out-back) 1.2s forwards;
+        }
+
+        .btn-genially:hover { transform: translateY(-5px); box-shadow: 0 15px 30px rgba(164, 18, 63, 0.4); }
+
+        /* --- POLAROIDS --- */
+        .polaroid-container {
+            display: flex;
+            gap: 3rem;
+            perspective: 1000px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .polaroid-card {
+            background: white;
+            padding: 15px 15px 50px 15px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            width: 280px;
+            cursor: pointer;
+            transition: all 0.4s var(--ease-out-back);
+            opacity: 0; 
+            transform: translateY(50px);
+            position: relative;
+            filter: grayscale(1);
+        }
+
+        .polaroid-card.visible { opacity: 0.6; transform: translateY(0); }
+        .polaroid-card.unlocked { opacity: 1; filter: grayscale(0); }
+        
+        /* Rotaciones Desktop */
+        @media (min-width: 901px) {
+            .polaroid-card:nth-child(1) { transform: rotate(-3deg); }
+            .polaroid-card:nth-child(2) { transform: rotate(2deg) translateY(-15px); }
+            .polaroid-card:nth-child(3) { transform: rotate(-2deg); }
+            .polaroid-card.visible { transform: translateY(0); } /* Reset base */
+            
+            /* Re-aplicar rotaciones en visible state para desktop */
+            .polaroid-card:nth-child(1).visible { transform: rotate(-3deg); }
+            .polaroid-card:nth-child(2).visible { transform: rotate(2deg) translateY(-15px); }
+            .polaroid-card:nth-child(3).visible { transform: rotate(-2deg); }
+            
+            .polaroid-card.unlocked:hover { transform: scale(1.1) rotate(0deg) !important; z-index: 10; }
+        }
+
+        .polaroid-img {
+            width: 100%; height: 200px; object-fit: cover;
+            background: #eee; margin-bottom: 1rem; border: 1px solid #ddd;
+        }
+
+        .polaroid-label {
+            font-family: var(--font-history); text-align: center;
+            font-weight: 700; color: var(--primary-magenta); font-size: 1.2rem;
+        }
+        
+        .check-badge {
+            position: absolute; top: -10px; right: -10px;
+            background: var(--secondary-gold); color: white;
+            width: 30px; height: 30px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: bold; transform: scale(0);
+            transition: transform 0.3s;
+        }
+        .polaroid-card.completed .check-badge { transform: scale(1); }
+
+        /* --- QUIZ --- */
+        .quiz-hud {
+            position: absolute; top: 2rem; right: 3rem;
+            display: flex; gap: 2rem;
+        }
+        
+        .hud-pill {
+            background: rgba(255,255,255,0.9); padding: 0.5rem 1.5rem;
+            border-radius: 30px; box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            font-family: var(--font-ui); font-weight: 700; color: var(--text-light);
+            display: flex; align-items: center; gap: 10px;
+        }
+        .hud-pill strong { color: var(--primary-magenta); font-size: 1.2rem; }
+
+        .question-box {
+            font-family: var(--font-display); font-size: 2.5rem;
+            text-align: center; color: var(--text-main); margin-bottom: 3rem;
+            max-width: 900px; line-height: 1.2; animation: slideUp 0.5s ease;
+        }
+
+        .answers-grid {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;
+            width: 100%; max-width: 900px;
+        }
+
+        .answer-btn {
+            background: white; border: 1px solid #e0e0e0; padding: 2rem;
+            text-align: center; font-family: var(--font-body); font-size: 1.2rem;
+            border-radius: 12px; cursor: pointer; transition: all 0.2s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02); color: var(--text-light);
+        }
+        .answer-btn:hover { border-color: var(--primary-magenta); color: var(--primary-magenta); transform: translateY(-3px); }
+
+        /* --- MODAL --- */
+        #feedback-modal {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255,255,255,0.85); backdrop-filter: blur(8px);
+            display: none; justify-content: center; align-items: center;
+            z-index: 100; animation: fadeIn 0.3s ease;
+        }
+        
+        .feedback-card {
+            background: white; padding: 3rem; border-radius: 20px;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.2); text-align: center;
+            max-width: 500px; width: 90%; transform: scale(0.8);
+            animation: scaleIn 0.4s var(--ease-out-back) forwards;
+        }
+
+        /* Arreglo global para el canvas del certificado */
+        #certCanvas {
+            max-width: 100%;
+            height: auto;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border-radius: 8px;
+        }
+
+        /* --- ANIMACIONES --- */
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes scaleIn { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: scale(1); } }
+
+        /* --- RESPONSIVE MOBILE (LA CLAVE) --- */
+        @media (max-width: 900px) {
+            body {
+                overflow-y: auto; /* Permitir scroll */
+                height: auto;
+                background-image: none; /* Limpiar fondo para mejor rendimiento */
+                align-items: flex-start; /* Alinear arriba */
+            }
+
+            #viewport {
+                height: auto;
+                padding: 0;
+                display: block;
+            }
+
+            .genially-canvas {
+                width: 100% !important; /* Forzar ancho completo */
+                height: auto !important; /* Altura automática */
+                transform: none !important; /* DESACTIVAR ESCALADO */
+                border-radius: 0;
+                box-shadow: none;
+                min-height: 100vh;
+            }
+
+            .decor-circle { display: none; } /* Quitar decoraciones pesadas */
+
+            /* Ajustes de Slide en Móvil */
+            .slide {
+                position: relative; /* Ya no es absoluto */
+                display: none; /* Ocultar por defecto */
+                padding: 2rem 1.5rem;
+                height: auto;
+                min-height: 100vh;
+                transform: none !important;
+            }
+
+            .slide.active {
+                display: flex;
+            }
+
+            /* Ajustes de Texto */
+            h1.main-title { font-size: 2.2rem; margin-top: 1rem; }
+            .subtitle { font-size: 1rem; letter-spacing: 2px; }
+            .instruction-text { font-size: 1.1rem; padding: 0 0.5rem; }
+            .input-name { font-size: 1.5rem; width: 100%; }
+
+            /* Botones más amigables al tacto */
+            .btn-genially { padding: 1rem 2rem; width: 100%; max-width: 320px; font-size: 1rem; }
+
+            /* Polaroids en columna */
+            .polaroid-container {
+                flex-direction: column;
+                gap: 2rem;
+            }
+            .polaroid-card {
+                width: 100%;
+                max-width: 320px;
+                margin: 0 auto;
+                transform: none !important; /* Quitar rotaciones */
+            }
+
+            /* Quiz en Móvil */
+            .quiz-hud {
+                position: relative;
+                top: 0; right: 0;
+                justify-content: space-between;
+                gap: 1rem;
+                margin-bottom: 2rem;
+                width: 100%;
+            }
+            
+            .hud-pill { 
+                padding: 0.5rem 1rem; 
+                width: 48%; 
+                justify-content: center;
+                font-size: 0.9rem;
+            }
+            .hud-pill strong { font-size: 1rem; }
+            
+            .question-box { font-size: 1.5rem; margin-bottom: 2rem; }
+            
+            .answers-grid {
+                grid-template-columns: 1fr; /* Una columna */
+                gap: 1rem;
+            }
+            
+            .answer-btn { padding: 1.2rem; font-size: 1rem; }
+
+            /* Feedback en Móvil */
+            .feedback-card { padding: 2rem; }
+            #feedback-icon { font-size: 3.5rem; }
+            #feedback-title { font-size: 1.8rem; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="viewport">
+        <div class="genially-canvas" id="canvas-content">
+            
+            <div class="decor-circle dc-1"></div>
+            <div class="decor-circle dc-2"></div>
+
+            <!-- 1. PORTADA -->
+            <div id="start-screen" class="slide active">
+                <div style="font-family: var(--font-ui); font-size: 0.9rem; text-transform: uppercase; letter-spacing: 2px; color: #aaa; margin-bottom: 1rem;">
+                    Universidad de Valladolid
+                </div>
+                
+                <h1 class="main-title">DE LAS URNAS A LAS TRINCHERAS</h1>
+                <div class="subtitle">PERIODISMO EN LA REPÚBLICA Y GUERRA CIVIL (1930-1939)</div>
+                
+                <p class="instruction-text">
+                    "Acompaña a la prensa y a la radio en la etapa más convulsa y polarizada de la historia reciente de España."
+                </p>
+
+                <div class="input-wrapper">
+                    <input type="text" id="username" class="input-name" placeholder="Escribe tu Nombre" autocomplete="off">
+                </div>
+                
+                <button class="btn-genially" onclick="startGame()">Comenzar</button>
+            </div>
+
+            <!-- 2. MAPA -->
+            <div id="level-screen" class="slide">
+                <h2 class="main-title" style="font-size: 2.5rem;">ÍNDICE TEMÁTICO</h2>
+                <p class="instruction-text" style="margin-bottom: 2rem;">Selecciona una etapa histórica:</p>
+
+                <div class="polaroid-container">
+                    <!-- Nivel 1 -->
+                    <div id="lvl-1" class="polaroid-card unlocked visible" onclick="startLevel(1)">
+                        <div class="check-badge">✓</div>
+                        <img src="https://images.unsplash.com/photo-1529107386315-e1a2ed48a620?q=80&w=400" class="polaroid-img" alt="La República">
+                        <div class="polaroid-label">1. LA REPÚBLICA</div>
+                    </div>
+
+                    <!-- Nivel 2 -->
+                    <div id="lvl-2" class="polaroid-card visible" onclick="startLevel(2)">
+                        <div class="check-badge">✓</div>
+                        <img src="https://images.unsplash.com/photo-1520872024865-3ff2805d8bb3?q=80&w=400" class="polaroid-img" alt="Radio y Polarización">
+                        <div class="polaroid-label">2. CRISIS Y ONDAS</div>
+                    </div>
+
+                    <!-- Nivel 3 -->
+                    <div id="lvl-3" class="polaroid-card visible" onclick="startLevel(3)">
+                        <div class="check-badge">✓</div>
+                        <img src="https://images.unsplash.com/photo-1583160247711-2191776b4b91?q=80&w=400" class="polaroid-img" alt="Guerra Civil">
+                        <div class="polaroid-label">3. LA GUERRA CIVIL</div>
+                    </div>
+                </div>
+                
+                <div id="cert-btn-wrapper" style="margin-top: 3rem; display: none;">
+                    <button class="btn-genially" onclick="generateCertificate()">🎓 Emitir Acreditación</button>
+                </div>
+            </div>
+
+            <!-- 3. QUIZ -->
+            <div id="quiz-screen" class="slide">
+                <div class="quiz-hud">
+                    <div class="hud-pill">PUNTOS <strong id="level-score">0</strong></div>
+                    <div class="hud-pill">VIDAS <strong id="lives-display">3</strong></div>
+                </div>
+
+                <div style="width: 100%; max-width: 900px;">
+                    <div style="text-align:center; font-family: var(--font-history); color: #999; margin-bottom: 1rem; text-transform: uppercase; letter-spacing: 2px;">
+                        Etapa <span id="current-level-num">I</span>
+                    </div>
+                    <h3 class="question-box" id="question-text">...</h3>
+                    <div class="answers-grid" id="options-grid"></div>
+                </div>
+                
+                <button style="margin-top: 2rem; background:none; border:none; color: #999; cursor: pointer; font-family: var(--font-ui); font-weight: 600;" onclick="quitLevel()">← ABANDONAR ETAPA</button>
+            </div>
+
+            <!-- 4. CERTIFICADO -->
+            <div id="certificate-screen" class="slide">
+                <canvas id="certCanvas" width="800" height="600"></canvas>
+                <div style="margin-top: 2rem; display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center;">
+                    <a id="download-link" class="btn-genially" style="text-decoration: none;">Descargar</a>
+                    <button class="btn-genially" style="background: white; color: var(--primary-magenta); border: 2px solid var(--primary-magenta);" onclick="location.reload()">Reiniciar</button>
+                </div>
+            </div>
+
+            <!-- FEEDBACK MODAL -->
+            <div id="feedback-modal">
+                <div class="feedback-card">
+                    <div id="feedback-icon" style="font-size: 5rem; margin-bottom: 1rem;"></div>
+                    <h2 id="feedback-title" style="font-family: var(--font-display); color: var(--primary-magenta); font-size: 2.5rem; margin-bottom: 0.5rem; line-height: 1;"></h2>
+                    <p id="feedback-msg" style="font-size: 1.2rem; margin-bottom: 2rem; color: #666;"></p>
+                    <button class="btn-genially" id="feedback-btn">Continuar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- LOGICA DE RESPONSIVE AVANZADO ---
+        function resizeCanvas() {
+            // Si es móvil (menos de 900px), desactivamos la lógica de escalado
+            if (window.innerWidth < 900) {
+                const canvas = document.getElementById('canvas-content');
+                canvas.style.transform = 'none'; // Importante para quitar el escalado
+                canvas.style.width = '100%';     // Ancho fluido
+                canvas.style.height = 'auto';    // Alto automático
+                return; // Salimos de la función
+            }
+
+            // Lógica Desktop (Escalado Genially)
+            const container = document.getElementById('viewport');
+            const canvas = document.getElementById('canvas-content');
+            const targetRatio = 16 / 9;
+            const containerWidth = container.clientWidth;
+            const containerHeight = container.clientHeight;
+            const containerRatio = containerWidth / containerHeight;
+
+            // Restaurar estilos base desktop
+            canvas.style.width = '1280px';
+            canvas.style.height = '720px';
+
+            let scale;
+            if (containerRatio > targetRatio) {
+                scale = containerHeight / 720;
+            } else {
+                scale = containerWidth / 1280;
+            }
+            canvas.style.transform = `scale(${scale * 0.95})`;
+        }
+        
+        window.addEventListener('resize', resizeCanvas);
+        window.addEventListener('load', resizeCanvas);
+
+        // --- DATOS DEL TEMARIO (TEMA 4) ---
+        const DB = {
+            1: [ 
+                { q: "¿Qué famoso artículo de José Ortega y Gasset en 'El Sol' en 1930 impulsó la caída de la monarquía?", options: ["Yo acuso", "La rebelión de las masas", "El error Berenguer", "Delenda est Monarchia"], a: 2 },
+                { q: "¿Qué artículo de la Constitución de 1931 proclamó la libertad de emitir ideas sin censura previa?", options: ["Artículo 34", "Artículo 2", "Artículo 155", "Artículo 12"], a: 0 },
+                { q: "¿Qué diario monárquico dirigido por Luca de Tena sufrió asaltos y suspensiones al inicio de la República?", options: ["La Época", "El Sol", "ABC", "El Imparcial"], a: 2 },
+                { q: "¿Qué ley de 1931 permitía al gobierno suspender periódicos bajo la premisa de que perturbaban la paz o el orden?", options: ["Ley Serrano Suñer", "Ley de Defensa de la República", "Ley de Jurisdicciones", "Ley de Orden Público"], a: 1 },
+                { q: "Tras el fallido golpe de Estado de Sanjurjo en 1932 ('Sanjurjada'), ¿qué le ocurrió a la prensa conservadora?", options: ["Fue premiada por su lealtad", "Más de cien diarios fueron suspendidos", "Se exiliaron todos los periodistas", "Aumentó sus tiradas con subvenciones"], a: 1 },
+                { q: "¿Qué político, que fue periodista en 'El Debate', lideró la CEDA, partido de derechas que ganó las elecciones en 1933?", options: ["Manuel Azaña", "Alejandro Lerroux", "José María Gil Robles", "José Calvo Sotelo"], a: 2 }
+            ],
+            2: [ 
+                { q: "Durante la Revolución de Asturias en 1934, ¿qué periodista fue asesinado tras investigar la represión militar?", options: ["Luis de Sirval", "Manuel Chaves Nogales", "Eduardo de Guzmán", "Raimundo García"], a: 0 },
+                { q: "¿Qué diario, con postura centrista y bajo la dirección de Chaves Nogales, destacó compitiendo gráficamente con ABC?", options: ["Luz", "Crisol", "Ahora", "El Heraldo de Madrid"], a: 2 },
+                { q: "¿Qué cadena de emisoras monopolizó la radio comercial durante la Segunda República española?", options: ["Radio Nacional de España", "Radio Ibérica", "Unión Radio", "Cadena COPE"], a: 2 },
+                { q: "¿Cómo se llamaba el pionero informativo radiofónico diario creado por Unión Radio en 1930?", options: ["El Parte", "Ondas Animadas", "El Noticiero", "La Palabra"], a: 3 },
+                { q: "En 1934 se intentó aprobar la Ley de Radiodifusión, que reafirmaba a la radio como un servicio...", options: ["Exclusivamente privado", "Esencial y privativo del Estado", "Libre de publicidad", "Bajo jurisdicción militar"], a: 1 },
+                { q: "Tras las elecciones de febrero de 1936 ganadas por el Frente Popular, ¿cuál fue la situación inicial de la prensa?", options: ["Se levantó la censura previa, aunque duró poco por la violencia", "Todos los diarios monárquicos fueron cerrados definitivamente", "Se obligó a toda la prensa a ser de izquierdas", "La censura militar se volvió aún más estricta"], a: 0 }
+            ],
+            3: [
+                { q: "¿Qué diario vivió una situación 'doble' durante la Guerra Civil, editándose en Madrid (republicano) y en Sevilla (sublevado)?", options: ["El Debate", "La Vanguardia", "El Heraldo de Madrid", "ABC"], a: 3 },
+                { q: "¿Quién dictaba las agresivas y famosas charlas radiofónicas desde Unión Radio Sevilla animando al bando sublevado?", options: ["Francisco Franco", "Gonzalo Queipo de Llano", "José Sanjurjo", "Emilio Mola"], a: 1 },
+                { q: "¿Qué importante ley de prensa impulsó Ramón Serrano Suñer en 1938, suprimiendo el 'cuarto poder'?", options: ["Ley de Policía de Imprenta", "Ley de Orden Público", "Ley de Defensa", "Ley Serrano Suñer"], a: 3 },
+                { q: "¿Qué agencia de noticias fundó el bando sublevado en Burgos en 1939, absorbiendo los derechos de la antigua Fabra?", options: ["Agencia EFE", "Agencia Logos", "Agencia Febus", "Agencia Faro"], a: 0 },
+                { q: "¿A qué fotoperiodista se atribuye la icónica y controvertida imagen 'Muerte de un miliciano'?", options: ["Agustí Centelles", "Alfonso Sánchez Portela", "Robert Capa", "Hermanos Mayo"], a: 2 },
+                { q: "¿Qué emisora nació en Salamanca en 1937, con equipos regalados por Hitler, para ser la voz oficial de Franco?", options: ["Radio Castilla", "Radio Nacional de España (RNE)", "Unión Radio", "Radio Requeté"], a: 1 }
+            ]
+        };
+
+        // --- LÓGICA DE JUEGO ---
+        let state = {
+            username: "",
+            unlockedLevels: [1],
+            completedLevels: [],
+            currentLevel: 1,
+            questionsQueue: [],
+            questionIndex: 0,
+            lives: 3,
+            levelScore: 0
+        };
+
+        const screens = {
+            start: document.getElementById('start-screen'),
+            level: document.getElementById('level-screen'),
+            quiz: document.getElementById('quiz-screen'),
+            cert: document.getElementById('certificate-screen')
+        };
+        const feedbackModal = document.getElementById('feedback-modal');
+
+        function switchScreen(target) {
+            Object.values(screens).forEach(s => s.classList.remove('active'));
+            target.classList.add('active');
+            // En móvil, scroll arriba al cambiar pantalla
+            if(window.innerWidth < 900) window.scrollTo(0,0);
+        }
+
+        function startGame() {
+            const name = document.getElementById('username').value.trim();
+            if(!name) return alert("Por favor, introduce tu nombre.");
+            state.username = name;
+            switchScreen(screens.level);
+        }
+
+        function startLevel(lvl) {
+            if(!state.unlockedLevels.includes(lvl)) return;
+            state.currentLevel = lvl;
+            state.lives = 3;
+            state.levelScore = 0;
+            state.questionIndex = 0;
+            state.questionsQueue = [...DB[lvl]].sort(() => Math.random() - 0.5);
+            
+            updateHUD();
+            switchScreen(screens.quiz);
+            loadQuestion();
+        }
+
+        function quitLevel() { switchScreen(screens.level); }
+
+        function loadQuestion() {
+            if(state.questionIndex >= state.questionsQueue.length) {
+                endLevel(true);
+                return;
+            }
+            const qData = state.questionsQueue[state.questionIndex];
+            const qText = document.getElementById('question-text');
+            
+            // Animación
+            qText.style.opacity = 0;
+            qText.style.transform = "translateY(20px)";
+            
+            setTimeout(() => {
+                qText.textContent = qData.q;
+                qText.style.transition = "all 0.5s ease";
+                qText.style.opacity = 1;
+                qText.style.transform = "translateY(0)";
+            }, 200);
+
+            const grid = document.getElementById('options-grid');
+            grid.innerHTML = '';
+
+            qData.options.forEach((opt, idx) => {
+                const btn = document.createElement('div');
+                btn.className = 'answer-btn';
+                btn.textContent = opt;
+                btn.style.opacity = 0;
+                btn.style.animation = `fadeIn 0.5s ease ${idx * 0.1}s forwards`;
+                btn.onclick = () => handleAnswer(idx, qData.a, btn, qData.options[qData.a]);
+                grid.appendChild(btn);
+            });
+        }
+
+        function handleAnswer(selected, correct, btn, correctText) {
+            document.querySelectorAll('.answer-btn').forEach(b => b.style.pointerEvents = 'none');
+
+            if(selected === correct) {
+                btn.style.background = "#eaffea";
+                btn.style.borderColor = "#2e7d32";
+                btn.style.color = "#1b5e20";
+                state.levelScore += 100;
+                showFeedback(true);
+            } else {
+                btn.style.background = "#fff0f3";
+                btn.style.borderColor = "#a4123f";
+                btn.style.color = "#a4123f";
+                state.lives--;
+                if(state.lives <= 0) {
+                    setTimeout(() => endLevel(false), 1000);
+                    return;
+                }
+                showFeedback(false, correctText);
+            }
+        }
+
+        function showFeedback(isCorrect, text = "") {
+            setTimeout(() => {
+                const icon = document.getElementById('feedback-icon');
+                const title = document.getElementById('feedback-title');
+                const msg = document.getElementById('feedback-msg');
+                const btn = document.getElementById('feedback-btn');
+                
+                feedbackModal.style.display = 'flex';
+                
+                if(isCorrect) {
+                    icon.textContent = "✨";
+                    title.textContent = "¡CORRECTO!";
+                    msg.textContent = "+100 Puntos";
+                    title.style.color = "#4caf50";
+                } else {
+                    icon.textContent = "✒️";
+                    title.textContent = "INCORRECTO";
+                    msg.innerHTML = `La respuesta correcta era:<br><strong>${text}</strong>`;
+                    title.style.color = "#a4123f";
+                }
+
+                btn.onclick = () => {
+                    feedbackModal.style.display = 'none';
+                    state.questionIndex++;
+                    updateHUD();
+                    loadQuestion();
+                };
+            }, 800);
+        }
+
+        function endLevel(success) {
+            const icon = document.getElementById('feedback-icon');
+            const title = document.getElementById('feedback-title');
+            const msg = document.getElementById('feedback-msg');
+            const btn = document.getElementById('feedback-btn');
+            
+            feedbackModal.style.display = 'flex';
+
+            if(success) {
+                icon.textContent = "🏆";
+                title.textContent = "ETAPA SUPERADA";
+                title.style.color = "#c5a059";
+                msg.textContent = `Puntuación Final: ${state.levelScore}`;
+                btn.onclick = () => {
+                    if(!state.completedLevels.includes(state.currentLevel)) {
+                        state.completedLevels.push(state.currentLevel);
+                        if(state.currentLevel < 3) state.unlockedLevels.push(state.currentLevel + 1);
+                    }
+                    updateMap();
+                    feedbackModal.style.display = 'none';
+                    switchScreen(screens.level);
+                };
+            } else {
+                icon.textContent = "📜";
+                title.textContent = "INTÉNTALO DE NUEVO";
+                title.style.color = "#666";
+                msg.textContent = "Repasa el temario de esta etapa e inténtalo otra vez.";
+                btn.onclick = () => {
+                    feedbackModal.style.display = 'none';
+                    switchScreen(screens.level);
+                };
+            }
+        }
+
+        function updateHUD() {
+            document.getElementById('lives-display').textContent = state.lives;
+            document.getElementById('level-score').textContent = state.levelScore;
+            document.getElementById('current-level-num').textContent = state.currentLevel;
+        }
+
+        function updateMap() {
+            [1, 2, 3].forEach(lvl => {
+                const card = document.getElementById(`lvl-${lvl}`);
+                if(state.unlockedLevels.includes(lvl)) card.classList.add('unlocked');
+                if(state.completedLevels.includes(lvl)) {
+                    card.classList.add('completed');
+                }
+            });
+            
+            if(state.completedLevels.length === 3) {
+                document.getElementById('cert-btn-wrapper').style.display = 'block';
+            }
+        }
+
+        function generateCertificate() {
+            switchScreen(screens.cert);
+            const canvas = document.getElementById('certCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            ctx.fillStyle = "#fffcf5";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            ctx.strokeStyle = "#a4123f";
+            ctx.lineWidth = 15;
+            ctx.strokeRect(20, 20, canvas.width - 40, canvas.height - 40);
+            
+            ctx.strokeStyle = "#c5a059";
+            ctx.lineWidth = 3;
+            ctx.strokeRect(45, 45, canvas.width - 90, canvas.height - 90);
+
+            ctx.textAlign = "center";
+            
+            ctx.font = "bold 50px 'DM Serif Display'";
+            ctx.fillStyle = "#a4123f";
+            ctx.fillText("CERTIFICADO DE MÉRITO", canvas.width/2, 140);
+            
+            ctx.font = "italic 24px 'Cinzel'";
+            ctx.fillStyle = "#666";
+            ctx.fillText("Otorgado a:", canvas.width/2, 200);
+            
+            ctx.font = "bold 60px 'Libre Franklin'";
+            ctx.fillStyle = "#2d2d2d";
+            ctx.fillText(state.username, canvas.width/2, 280);
+            
+            ctx.font = "18px 'Libre Franklin'";
+            ctx.fillStyle = "#555";
+            ctx.fillText("Por haber superado con éxito el itinerario sobre:", canvas.width/2, 340);
+            
+            // TITULO ACTUALIZADO
+            ctx.font = "bold 23px 'DM Serif Display'";
+            ctx.fillStyle = "#a4123f";
+            ctx.fillText("PERIODISMO EN LA II REPÚBLICA Y GUERRA CIVIL (1930-1939)", canvas.width/2, 380);
+            
+            const date = new Date().toLocaleDateString('es-ES', { year: 'numeric', month: 'long', day: 'numeric' });
+            ctx.font = "18px 'Inter'";
+            ctx.fillStyle = "#888";
+            ctx.fillText(`Valladolid, ${date}`, canvas.width/2, 460);
+            
+            ctx.font = "italic 24px 'Cinzel'";
+            ctx.fillStyle = "#333";
+            ctx.fillText("Dr. Pablo Berdón Prieto", canvas.width/2, 530);
+
+            const link = document.getElementById('download-link');
+            link.href = canvas.toDataURL("image/png");
+            link.download = `Diploma_${state.username}.png`;
+        }
+    </script>
+</body>
+</html>
